@@ -1,83 +1,77 @@
 # School Management API
 
-A RESTful API built with **Node.js**, **Express.js**, and **MySQL** for managing school data with proximity-based listing.
+A RESTful API built with **Node.js** and **Express.js**, backed by **MySQL** (hosted on Railway), deployed on **Render**, and tested via **Postman**.
 
 ---
 
 ## Features
 
 - **Add School** — `POST /addSchool` — Insert a new school with full input validation
-- **List Schools** — `GET /listSchools` — Fetch all schools sorted by distance from user using the Haversine formula
+- **List Schools** — `GET /listSchools` — Fetch all schools sorted by proximity using the Haversine formula
 - MySQL connection pooling via `mysql2`
 - Environment-based configuration
 
 ---
 
-## Prerequisites
+## Tech Stack
 
-| Requirement | Version |
-|-------------|---------|
-| Node.js     | ≥ 16.0  |
-| MySQL       | ≥ 5.7   |
+| Layer | Technology |
+|---|---|
+| Runtime | Node.js |
+| Framework | Express.js |
+| Database | MySQL (hosted on **Railway**) |
+| Backend Hosting | **Render** |
+| API Testing | **Postman** |
 
 ---
 
-## Setup
+## Live API
 
-### 1. Clone / navigate to the project
+Base URL: `https://school-management-api-21vs.onrender.com`
 
-```bash
-cd school_management
-```
+| Endpoint | Method | Description |
+|---|---|---|
+| `/` | GET | Health check |
+| `/addSchool` | POST | Add a new school |
+| `/listSchools` | GET | List schools sorted by proximity |
 
-### 2. Install dependencies
+---
+
+## Local Setup
+
+### 1. Install dependencies
 
 ```bash
 npm install
 ```
 
-### 3. Configure environment variables
-
-Copy the example file and update it with your MySQL credentials:
+### 2. Configure environment variables
 
 ```bash
 copy .env.example .env
 ```
 
-Edit `.env`:
+Edit `.env` with your MySQL credentials:
 
 ```env
 PORT=3000
-DB_HOST=localhost
+DB_HOST=your_railway_host
 DB_PORT=3306
-DB_USER=root
-DB_PASSWORD=your_password_here
+DB_USER=your_railway_user
+DB_PASSWORD=your_railway_password
 DB_NAME=school_db
 ```
 
-### 4. Create the database and table
-
-Connect to MySQL and run the schema script:
+### 3. Apply the database schema
 
 ```bash
 mysql -u root -p < schema.sql
 ```
 
-Or paste the contents of `schema.sql` directly into MySQL Workbench / phpMyAdmin.
-
-### 5. Start the server
+### 4. Start the server
 
 ```bash
 npm start
-```
-
-You should see:
-
-```
-✅  MySQL connected successfully
-🚀  School Management API running on http://localhost:3000
-    POST  http://localhost:3000/addSchool
-    GET   http://localhost:3000/listSchools?latitude=<lat>&longitude=<lon>
 ```
 
 ---
@@ -86,19 +80,16 @@ You should see:
 
 ### `POST /addSchool`
 
-Adds a new school to the database.
-
 **Request Body** (JSON):
 
-| Field     | Type   | Required | Description                     |
-|-----------|--------|----------|---------------------------------|
-| name      | string | ✅       | Name of the school              |
-| address   | string | ✅       | Physical address                |
-| latitude  | float  | ✅       | Latitude (-90 to 90)            |
-| longitude | float  | ✅       | Longitude (-180 to 180)         |
+| Field | Type | Required | Description |
+|---|---|---|---|
+| name | string | ✅ | Name of the school |
+| address | string | ✅ | Physical address |
+| latitude | float | ✅ | Latitude (-90 to 90) |
+| longitude | float | ✅ | Longitude (-180 to 180) |
 
 **Success Response** `201`:
-
 ```json
 {
   "success": true,
@@ -113,51 +104,26 @@ Adds a new school to the database.
 }
 ```
 
-**Error Response** `400`:
-
-```json
-{
-  "success": false,
-  "message": "Validation failed",
-  "errors": ["latitude must be a valid number between -90 and 90"]
-}
-```
-
 ---
 
 ### `GET /listSchools`
 
-Returns all schools sorted by proximity to the user's location.
-
 **Query Parameters**:
 
-| Parameter | Type  | Required | Description         |
-|-----------|-------|----------|---------------------|
-| latitude  | float | ✅       | User's latitude     |
-| longitude | float | ✅       | User's longitude    |
+| Parameter | Type | Required |
+|---|---|---|
+| latitude | float | ✅ |
+| longitude | float | ✅ |
 
-**Example Request**:
-
-```
-GET /listSchools?latitude=28.6139&longitude=77.2090
-```
+**Example**: `GET /listSchools?latitude=28.6139&longitude=77.2090`
 
 **Success Response** `200`:
-
 ```json
 {
   "success": true,
   "count": 2,
   "user_location": { "latitude": 28.6139, "longitude": 77.209 },
   "data": [
-    {
-      "id": 3,
-      "name": "City Central School",
-      "address": "Connaught Place, New Delhi",
-      "latitude": 28.6315,
-      "longitude": 77.2167,
-      "distance_km": 2.1832
-    },
     {
       "id": 1,
       "name": "Green Valley School",
@@ -172,35 +138,31 @@ GET /listSchools?latitude=28.6139&longitude=77.2090
 
 ---
 
+## Postman Testing
+
+Import `school_management.postman_collection.json` into Postman.
+
+Set the `base_url` collection variable to:
+- **Local**: `http://localhost:3000`
+- **Live**: `https://school-management-api-21vs.onrender.com`
+
+The collection includes 8 pre-built requests covering both success and validation-error scenarios.
+
+---
+
 ## Project Structure
 
 ```
 school_management/
 ├── src/
-│   ├── app.js            # Express app (middleware + routes)
-│   ├── db.js             # MySQL connection pool
-│   └── routes/
-│       └── schools.js    # /addSchool and /listSchools handlers
-├── index.js              # Server entry point
-├── schema.sql            # Database DDL
-├── .env                  # Environment variables (not committed)
-├── .env.example          # Environment template
+│   ├── app.js                 # Express app, middleware, routes
+│   ├── db.js                  # MySQL connection pool
+│   └── routes/schools.js      # API handlers + Haversine formula
+├── index.js                   # Server entry point
+├── schema.sql                 # Database DDL
+├── render.yaml                # Render deployment blueprint
+├── .env.example               # Environment template
 ├── package.json
 ├── school_management.postman_collection.json
 └── README.md
-```
-
----
-
-## Postman Collection
-
-Import `school_management.postman_collection.json` into Postman to get pre-configured requests with example payloads and expected responses.
-
----
-
-## Development
-
-```bash
-# Auto-restart on file changes (requires nodemon)
-npm run dev
 ```
