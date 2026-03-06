@@ -1,0 +1,548 @@
+{
+    "info": {
+        "_postman_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+        "name": "School Management API",
+        "description": "Postman collection for the School Management API.\n\nBase URL: http://localhost:3000\n\nEndpoints:\n- POST /addSchool   — Add a new school\n- GET  /listSchools — List schools sorted by proximity",
+        "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+    },
+    "variable": [
+        {
+            "key": "base_url",
+            "value": "http://localhost:3000",
+            "type": "string",
+            "description": "Base URL of the School Management API"
+        }
+    ],
+    "item": [
+        {
+            "name": "Health Check",
+            "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                    "raw": "{{base_url}}/",
+                    "host": [
+                        "{{base_url}}"
+                    ],
+                    "path": [
+                        ""
+                    ]
+                },
+                "description": "Verify that the API server is running. Returns server status and available endpoints."
+            },
+            "response": [
+                {
+                    "name": "API Running",
+                    "originalRequest": {
+                        "method": "GET",
+                        "url": {
+                            "raw": "{{base_url}}/",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                ""
+                            ]
+                        }
+                    },
+                    "status": "OK",
+                    "code": 200,
+                    "_postman_previewlanguage": "json",
+                    "header": [
+                        {
+                            "key": "Content-Type",
+                            "value": "application/json"
+                        }
+                    ],
+                    "body": "{\n  \"success\": true,\n  \"message\": \"School Management API is running\",\n  \"version\": \"1.0.0\",\n  \"endpoints\": {\n    \"addSchool\": \"POST /addSchool\",\n    \"listSchools\": \"GET  /listSchools?latitude=<lat>&longitude=<lon>\"\n  }\n}"
+                }
+            ]
+        },
+        {
+            "name": "Add School",
+            "item": [
+                {
+                    "name": "Add School — Success",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"name\": \"Green Valley School\",\n  \"address\": \"123 Main Street, New Delhi, India\",\n  \"latitude\": 28.7041,\n  \"longitude\": 77.1025\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}/addSchool",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "addSchool"
+                            ]
+                        },
+                        "description": "Adds a valid school to the database.\n\n**Expected**: 201 Created with the new school's ID and all fields."
+                    },
+                    "response": [
+                        {
+                            "name": "201 - School Added",
+                            "originalRequest": {
+                                "method": "POST",
+                                "header": [
+                                    {
+                                        "key": "Content-Type",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "body": {
+                                    "mode": "raw",
+                                    "raw": "{\n  \"name\": \"Green Valley School\",\n  \"address\": \"123 Main Street, New Delhi, India\",\n  \"latitude\": 28.7041,\n  \"longitude\": 77.1025\n}"
+                                },
+                                "url": {
+                                    "raw": "{{base_url}}/addSchool",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "addSchool"
+                                    ]
+                                }
+                            },
+                            "status": "Created",
+                            "code": 201,
+                            "_postman_previewlanguage": "json",
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n  \"success\": true,\n  \"message\": \"School added successfully\",\n  \"data\": {\n    \"id\": 1,\n    \"name\": \"Green Valley School\",\n    \"address\": \"123 Main Street, New Delhi, India\",\n    \"latitude\": 28.7041,\n    \"longitude\": 77.1025\n  }\n}"
+                        }
+                    ]
+                },
+                {
+                    "name": "Add School — Missing Fields",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"name\": \"Sunrise Academy\",\n  \"latitude\": 19.0760\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}/addSchool",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "addSchool"
+                            ]
+                        },
+                        "description": "Attempt to add a school with missing `address` and `longitude`.\n\n**Expected**: 400 Bad Request listing the missing fields."
+                    },
+                    "response": [
+                        {
+                            "name": "400 - Missing Fields",
+                            "originalRequest": {
+                                "method": "POST",
+                                "header": [
+                                    {
+                                        "key": "Content-Type",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "body": {
+                                    "mode": "raw",
+                                    "raw": "{\n  \"name\": \"Sunrise Academy\",\n  \"latitude\": 19.0760\n}"
+                                },
+                                "url": {
+                                    "raw": "{{base_url}}/addSchool",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "addSchool"
+                                    ]
+                                }
+                            },
+                            "status": "Bad Request",
+                            "code": 400,
+                            "_postman_previewlanguage": "json",
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n  \"success\": false,\n  \"message\": \"Missing required fields: address, longitude\"\n}"
+                        }
+                    ]
+                },
+                {
+                    "name": "Add School — Invalid Latitude",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"name\": \"St. Xavier's\",\n  \"address\": \"45 Park Avenue, Mumbai\",\n  \"latitude\": \"not-a-number\",\n  \"longitude\": 72.8777\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}/addSchool",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "addSchool"
+                            ]
+                        },
+                        "description": "Attempts to add a school with a non-numeric latitude.\n\n**Expected**: 400 Bad Request with a validation error for `latitude`."
+                    },
+                    "response": [
+                        {
+                            "name": "400 - Invalid Latitude",
+                            "originalRequest": {
+                                "method": "POST",
+                                "header": [
+                                    {
+                                        "key": "Content-Type",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "body": {
+                                    "mode": "raw",
+                                    "raw": "{\n  \"name\": \"St. Xavier's\",\n  \"address\": \"45 Park Avenue, Mumbai\",\n  \"latitude\": \"not-a-number\",\n  \"longitude\": 72.8777\n}"
+                                },
+                                "url": {
+                                    "raw": "{{base_url}}/addSchool",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "addSchool"
+                                    ]
+                                }
+                            },
+                            "status": "Bad Request",
+                            "code": 400,
+                            "_postman_previewlanguage": "json",
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n  \"success\": false,\n  \"message\": \"Validation failed\",\n  \"errors\": [\n    \"latitude must be a valid number between -90 and 90\"\n  ]\n}"
+                        }
+                    ]
+                },
+                {
+                    "name": "Add School — Out-of-Range Coordinates",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"name\": \"Demo School\",\n  \"address\": \"99 Invalid Lane\",\n  \"latitude\": 999,\n  \"longitude\": -999\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}/addSchool",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "addSchool"
+                            ]
+                        },
+                        "description": "Attempts to add a school with latitude/longitude values outside valid ranges.\n\n**Expected**: 400 Bad Request with validation errors for both fields."
+                    },
+                    "response": [
+                        {
+                            "name": "400 - Out-of-Range Coordinates",
+                            "originalRequest": {
+                                "method": "POST",
+                                "header": [
+                                    {
+                                        "key": "Content-Type",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "body": {
+                                    "mode": "raw",
+                                    "raw": "{\n  \"name\": \"Demo School\",\n  \"address\": \"99 Invalid Lane\",\n  \"latitude\": 999,\n  \"longitude\": -999\n}"
+                                },
+                                "url": {
+                                    "raw": "{{base_url}}/addSchool",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "addSchool"
+                                    ]
+                                }
+                            },
+                            "status": "Bad Request",
+                            "code": 400,
+                            "_postman_previewlanguage": "json",
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n  \"success\": false,\n  \"message\": \"Validation failed\",\n  \"errors\": [\n    \"latitude must be a valid number between -90 and 90\",\n    \"longitude must be a valid number between -180 and 180\"\n  ]\n}"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "List Schools",
+            "item": [
+                {
+                    "name": "List Schools — Success (New Delhi)",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{base_url}}/listSchools?latitude=28.6139&longitude=77.2090",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "listSchools"
+                            ],
+                            "query": [
+                                {
+                                    "key": "latitude",
+                                    "value": "28.6139",
+                                    "description": "User's latitude (New Delhi)"
+                                },
+                                {
+                                    "key": "longitude",
+                                    "value": "77.2090",
+                                    "description": "User's longitude (New Delhi)"
+                                }
+                            ]
+                        },
+                        "description": "Fetches all schools sorted by their distance from New Delhi's coordinates.\n\nThe `distance_km` field is calculated using the Haversine formula and schools are sorted in ascending order (closest first).\n\n**Expected**: 200 OK with an array of schools including a `distance_km` field."
+                    },
+                    "response": [
+                        {
+                            "name": "200 - Sorted Schools",
+                            "originalRequest": {
+                                "method": "GET",
+                                "url": {
+                                    "raw": "{{base_url}}/listSchools?latitude=28.6139&longitude=77.2090",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "listSchools"
+                                    ],
+                                    "query": [
+                                        {
+                                            "key": "latitude",
+                                            "value": "28.6139"
+                                        },
+                                        {
+                                            "key": "longitude",
+                                            "value": "77.2090"
+                                        }
+                                    ]
+                                }
+                            },
+                            "status": "OK",
+                            "code": 200,
+                            "_postman_previewlanguage": "json",
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n  \"success\": true,\n  \"count\": 2,\n  \"user_location\": {\n    \"latitude\": 28.6139,\n    \"longitude\": 77.209\n  },\n  \"data\": [\n    {\n      \"id\": 3,\n      \"name\": \"City Central School\",\n      \"address\": \"Connaught Place, New Delhi\",\n      \"latitude\": 28.6315,\n      \"longitude\": 77.2167,\n      \"distance_km\": 2.1832\n    },\n    {\n      \"id\": 1,\n      \"name\": \"Green Valley School\",\n      \"address\": \"123 Main Street, New Delhi, India\",\n      \"latitude\": 28.7041,\n      \"longitude\": 77.1025,\n      \"distance_km\": 11.4207\n    }\n  ]\n}"
+                        }
+                    ]
+                },
+                {
+                    "name": "List Schools — Success (Mumbai)",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{base_url}}/listSchools?latitude=19.0760&longitude=72.8777",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "listSchools"
+                            ],
+                            "query": [
+                                {
+                                    "key": "latitude",
+                                    "value": "19.0760",
+                                    "description": "User's latitude (Mumbai)"
+                                },
+                                {
+                                    "key": "longitude",
+                                    "value": "72.8777",
+                                    "description": "User's longitude (Mumbai)"
+                                }
+                            ]
+                        },
+                        "description": "Fetches schools sorted by proximity from a Mumbai coordinate.\n\n**Expected**: 200 OK with sorted schools based on distance from Mumbai."
+                    },
+                    "response": []
+                },
+                {
+                    "name": "List Schools — Missing Parameters",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{base_url}}/listSchools",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "listSchools"
+                            ]
+                        },
+                        "description": "No latitude or longitude provided.\n\n**Expected**: 400 Bad Request listing missing query parameters."
+                    },
+                    "response": [
+                        {
+                            "name": "400 - Missing Query Params",
+                            "originalRequest": {
+                                "method": "GET",
+                                "url": {
+                                    "raw": "{{base_url}}/listSchools",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "listSchools"
+                                    ]
+                                }
+                            },
+                            "status": "Bad Request",
+                            "code": 400,
+                            "_postman_previewlanguage": "json",
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n  \"success\": false,\n  \"message\": \"Missing required query parameters: latitude, longitude\"\n}"
+                        }
+                    ]
+                },
+                {
+                    "name": "List Schools — Invalid Longitude",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{base_url}}/listSchools?latitude=28.6139&longitude=abc",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "listSchools"
+                            ],
+                            "query": [
+                                {
+                                    "key": "latitude",
+                                    "value": "28.6139"
+                                },
+                                {
+                                    "key": "longitude",
+                                    "value": "abc"
+                                }
+                            ]
+                        },
+                        "description": "Passes a non-numeric longitude.\n\n**Expected**: 400 Bad Request with a longitude validation error."
+                    },
+                    "response": [
+                        {
+                            "name": "400 - Invalid Longitude",
+                            "originalRequest": {
+                                "method": "GET",
+                                "url": {
+                                    "raw": "{{base_url}}/listSchools?latitude=28.6139&longitude=abc",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "listSchools"
+                                    ],
+                                    "query": [
+                                        {
+                                            "key": "latitude",
+                                            "value": "28.6139"
+                                        },
+                                        {
+                                            "key": "longitude",
+                                            "value": "abc"
+                                        }
+                                    ]
+                                }
+                            },
+                            "status": "Bad Request",
+                            "code": 400,
+                            "_postman_previewlanguage": "json",
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n  \"success\": false,\n  \"message\": \"Validation failed\",\n  \"errors\": [\n    \"longitude must be a valid number between -180 and 180\"\n  ]\n}"
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}
